@@ -1,0 +1,259 @@
+
+/* Seller Dashboard */
+
+.seller-dashboard {
+  width: 100%;
+  max-width: 1200px;
+  margin: 30px auto;
+  padding: 25px;
+  color: #263238;
+  font-family: Arial, sans-serif;
+}
+
+.seller-dashboard h1,
+.seller-dashboard h2,
+.seller-dashboard h3 {
+  color: #263238;
+  margin-bottom: 18px;
+}
+
+.seller-dashboard h1 {
+  text-align: center;
+  font-size: 30px;
+}
+
+.seller-dashboard h2 {
+  font-size: 23px;
+  border-bottom: 2px solid #f0a34a;
+  padding-bottom: 10px;
+}
+
+.seller-dashboard form {
+  background: #fff;
+  padding: 25px;
+  margin: 25px 0;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.seller-dashboard input,
+.seller-dashboard select,
+.seller-dashboard textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 15px;
+  border: 1px solid #d5d5d5;
+  border-radius: 7px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.seller-dashboard input:focus,
+.seller-dashboard select:focus,
+.seller-dashboard textarea:focus {
+  outline: none;
+  border-color: #f0a34a;
+  box-shadow: 0 0 4px rgba(240, 163, 74, 0.4);
+}
+
+.seller-dashboard button {
+  padding: 11px 20px;
+  margin: 6px 5px 6px 0;
+  border: none;
+  border-radius: 7px;
+  background: #f0a34a;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.seller-dashboard button:hover {
+  background: #df8628;
+  transform: translateY(-1px);
+}
+
+.seller-dashboard .product-card {
+  background: white;
+  padding: 22px;
+  margin: 18px 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+}
+
+.seller-dashboard .product-card p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+
+.seller-dashboard .product-card button {
+  margin-top: 12px;
+}
+
+.seller-dashboard .product-card button:last-child {
+  background: #dc4c4c;
+}
+
+.seller-dashboard .product-card button:last-child:hover {
+  background: #bd3030;
+}
+
+@media (max-width: 600px) {
+  .seller-dashboard {
+    padding: 15px;
+    margin: 15px auto;
+  }
+
+  .seller-dashboard h1 {
+    font-size: 24px;
+  }
+
+  .seller-dashboard form {
+    padding: 16px;
+  }
+}
+.seller-section {
+  margin-top: 35px;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+
+.seller-product-image {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 15px;
+}
+
+.seller-dashboard .edit-button {
+  background: #2878c8;
+}
+
+.seller-dashboard .delete-button {
+  background: #dc4c4c;
+}
+
+.seller-dashboard .logout-button {
+  background: #333;
+  margin-top: 25px;
+}
+
+.seller-dashboard .cancel-button {
+  background: #777;
+}
+
+.seller-dashboard .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seller-dashboard .checkbox-label input {
+  width: auto;
+  margin: 0;
+}
+
+/* Seller Navigation Bar */
+.seller-dashboard .seller-navbar {
+  width: 100%;
+  min-height: 65px;
+  padding: 14px 20px;
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+}
+
+.seller-dashboard .seller-navbar a {
+  color: #45534a;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.seller-dashboard .seller-navbar a:hover {
+  color: #26935e;
+}
+
+.seller-dashboard .seller-navbar button {
+  margin: 0;
+  padding: 10px 18px;
+  background: #23764e;
+  color: white;
+  border-radius: 8px;
+}
+
+.seller-dashboard .seller-navbar button:hover {
+  background: #185b3a;
+}
+
+@media (max-width: 600px) {
+  .seller-dashboard .seller-navbar {
+    gap: 14px;
+    padding: 15px 10px;
+  }
+
+  .seller-dashboard .seller-navbar a {
+    font-size: 13px;
+  }
+}
+
+/* Seller Navigation Bar */
+.seller-dashboard .seller-navbar {
+  width: 100%;
+  min-height: 65px;
+  padding: 14px 20px;
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+}
+
+.seller-dashboard .seller-navbar a {
+  color: #45534a;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.seller-dashboard .seller-navbar a:hover {
+  color: #26935e;
+}
+
+.seller-dashboard .seller-navbar button {
+  margin: 0;
+  padding: 10px 18px;
+  background: #23764e;
+  color: white;
+  border-radius: 8px;
+}
+
+.seller-dashboard .seller-navbar button:hover {
+  background: #185b3a;
+}
+
+@media (max-width: 600px) {
+  .seller-dashboard .seller-navbar {
+    gap: 14px;
+    padding: 15px 10px;
+  }
+
+  .seller-dashboard .seller-navbar a {
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,217 @@
+
+/* =====================================
+   PETVILLA - REGISTER PAGE
+===================================== */
+
+.register-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(226, 244, 231, 0.95),
+      rgba(244, 250, 242, 0.96)
+    );
+}
+
+/* Register Card */
+
+.register-container {
+  width: 100%;
+  max-width: 450px;
+  padding: 40px 38px;
+
+  background: #ffffff;
+  border-radius: 20px;
+
+  box-shadow:
+    0 10px 35px rgba(34, 91, 55, 0.12);
+
+  text-align: center;
+}
+
+/* Paw Icon */
+
+.register-icon {
+  width: 75px;
+  height: 75px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 0 auto 15px;
+
+  background: #e7f5e9;
+  border-radius: 50%;
+
+  font-size: 38px;
+}
+
+/* Heading */
+
+.register-container h2 {
+  color: #216b45;
+  font-size: 30px;
+  font-weight: 700;
+
+  margin-bottom: 10px;
+}
+
+/* Subtitle */
+
+.register-subtitle {
+  color: #78857b;
+  font-size: 14px;
+  line-height: 1.6;
+
+  margin-bottom: 28px;
+}
+
+/* Form */
+
+.register-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  text-align: left;
+}
+
+/* Input Group */
+
+.register-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.register-input-group label {
+  color: #35483b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Input Fields */
+
+.register-input-group input {
+  width: 100%;
+  height: 48px;
+
+  padding: 0 15px;
+
+  border: 1px solid #d9e5dc;
+  border-radius: 9px;
+
+  background: #f8fbf8;
+
+  font-size: 14px;
+  color: #26352e;
+
+  outline: none;
+
+  transition: all 0.3s ease;
+}
+
+.register-input-group input:focus {
+  border-color: #278653;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 0 0 3px rgba(39, 134, 83, 0.12);
+}
+
+.register-input-group input::placeholder {
+  color: #a0aaa3;
+}
+
+/* Register Button */
+
+.register-container button {
+  width: 100%;
+  height: 50px;
+
+  margin-top: 8px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: #278653;
+  color: #ffffff;
+
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.3s ease;
+}
+
+.register-container button:hover {
+  background: #196b40;
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 5px 15px rgba(39, 134, 83, 0.2);
+}
+
+.register-container button:disabled {
+  background: #8bb99e;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Message */
+
+.register-message {
+  margin-top: 18px;
+
+  color: #216b45;
+  font-size: 14px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+/* Login Link */
+
+.register-login {
+  margin-top: 25px;
+
+  color: #78857b;
+  font-size: 14px;
+}
+
+.register-login a {
+  color: #278653;
+  font-weight: 700;
+
+  text-decoration: none;
+}
+
+.register-login a:hover {
+  color: #196b40;
+  text-decoration: underline;
+}
+
+/* Responsive Design */
+
+@media (max-width: 500px) {
+  .register-container {
+    padding: 30px 22px;
+  }
+
+  .register-container h2 {
+    font-size: 26px;
+  }
+
+  .register-page {
+    padding: 20px 12px;
+  }
+}
