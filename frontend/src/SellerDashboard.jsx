@@ -1,5 +1,4 @@
-﻿
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import './SellerDashboard.css'
 
 import {
@@ -30,6 +29,13 @@ const initialProduct = {
   is_prescription: false,
 }
 
+const initialStats = {
+  total_products: 0,
+  total_orders: 0,
+  pending_orders: 0,
+  shipped_orders: 0,
+}
+
 function SellerDashboard() {
   const [seller, setSeller] = useState({
     username: '',
@@ -39,32 +45,33 @@ function SellerDashboard() {
     address: '',
   })
 
-  const [product, setProduct] = useState(initialProduct)
+  const [product, setProduct] = useState({ ...initialProduct })
   const [products, setProducts] = useState([])
 
   const [sellerOrders, setSellerOrders] = useState([])
   const [ordersLoading, setOrdersLoading] = useState(true)
   const [orderMessage, setOrderMessage] = useState('')
   const [updatingOrderItemId, setUpdatingOrderItemId] = useState(null)
+
   const [editingId, setEditingId] = useState(null)
 
-  // Seller Dashboard Statistics
-  const [stats, setStats] = useState({
-    total_products: 0,
-    total_orders: 0,
-    pending_orders: 0,
-    shipped_orders: 0,
-  })
-
+  const [stats, setStats] = useState(initialStats)
   const [statsLoading, setStatsLoading] = useState(true)
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [adding, setAdding] = useState(false)
   const [updating, setUpdating] = useState(false)
+  const [deletingId, setDeletingId] = useState(null)
 
   const [message, setMessage] = useState('')
   const [productMessage, setProductMessage] = useState('')
+
+  // Load Dashboard Statistics
+  const refreshStats = async () => {
+    const data = await getSellerDashboardStats()
+    setStats(data)
+  }
 
   // Load Seller Profile and Products
   useEffect(() => {
@@ -105,12 +112,11 @@ function SellerDashboard() {
     loadSellerOrders()
   }, [])
 
-  // Load Seller Dashboard Statistics
+  // Load Dashboard Statistics
   useEffect(() => {
     const loadSellerStats = async () => {
       try {
-        const data = await getSellerDashboardStats()
-        setStats(data)
+        await refreshStats()
       } catch (error) {
         console.error('Seller Statistics Error:', error)
       } finally {
@@ -145,7 +151,11 @@ function SellerDashboard() {
         address: seller.address,
       })
 
-      setSeller(updatedData)
+      setSeller((previous) => ({
+        ...previous,
+        ...updatedData,
+      }))
+
       setMessage('Shop details updated successfully!')
     } catch (error) {
       setMessage(error.message)
@@ -164,6 +174,15 @@ function SellerDashboard() {
     }))
   }
 
+  // Convert Product Data
+  const prepareProductData = () => ({
+    ...product,
+    price: Number(product.price),
+    rating: Number(product.rating),
+    total_reviews: Number(product.total_reviews),
+    stock_quantity: Number(product.stock_quantity),
+  })
+
   // Add New Product
   const handleAddProduct = async (event) => {
     event.preventDefault()
@@ -172,18 +191,13 @@ function SellerDashboard() {
       setAdding(true)
       setProductMessage('')
 
-      const productData = {
-        ...product,
-        price: Number(product.price),
-        rating: Number(product.rating),
-        total_reviews: Number(product.total_reviews),
-        stock_quantity: Number(product.stock_quantity),
-      }
-
+      const productData = prepareProductData()
       const newProduct = await addSellerProduct(productData)
 
       setProducts((previous) => [...previous, newProduct])
-      setProduct(initialProduct)
+      setProduct({ ...initialProduct })
+
+      await refreshStats()
 
       setProductMessage('Product added successfully!')
     } catch (error) {
@@ -203,14 +217,14 @@ function SellerDashboard() {
       unit: item.unit || '',
       pet_type: item.pet_type || 'Dog',
       category: item.category || 'Food',
-      price: item.price || '',
+      price: item.price ?? '',
       imageUrl: item.imageUrl || '',
       rating: item.rating ?? 0,
       total_reviews: item.total_reviews ?? 0,
-      availability: item.availability,
+      availability: item.availability ?? true,
       stock_quantity: item.stock_quantity ?? 0,
       prescription_note: item.prescription_note || '',
-      is_prescription: item.is_prescription,
+      is_prescription: item.is_prescription ?? false,
     })
 
     setProductMessage('Editing product: ' + item.title)
@@ -225,17 +239,13 @@ function SellerDashboard() {
   const handleUpdateProduct = async (event) => {
     event.preventDefault()
 
+    if (editingId === null) return
+
     try {
       setUpdating(true)
       setProductMessage('')
 
-      const productData = {
-        ...product,
-        price: Number(product.price),
-        rating: Number(product.rating),
-        total_reviews: Number(product.total_reviews),
-        stock_quantity: Number(product.stock_quantity),
-      }
+      const productData = prepareProductData()
 
       const updatedProduct = await updateSellerProduct(
         editingId,
@@ -248,8 +258,10 @@ function SellerDashboard() {
         )
       )
 
-      setProduct(initialProduct)
+      setProduct({ ...initialProduct })
       setEditingId(null)
+
+      await refreshStats()
 
       setProductMessage('Product updated successfully!')
     } catch (error) {
@@ -261,7 +273,7 @@ function SellerDashboard() {
 
   // Cancel Editing
   const handleCancelEdit = () => {
-    setProduct(initialProduct)
+    setProduct({ ...initialProduct })
     setEditingId(null)
     setProductMessage('')
   }
@@ -275,6 +287,9 @@ function SellerDashboard() {
     if (!confirmDelete) return
 
     try {
+      setDeletingId(productId)
+      setProductMessage('')
+
       await deleteSellerProduct(productId)
 
       setProducts((previous) =>
@@ -285,28 +300,28 @@ function SellerDashboard() {
         handleCancelEdit()
       }
 
+      await refreshStats()
+
       setProductMessage('Product deleted successfully!')
     } catch (error) {
       setProductMessage(error.message)
+    } finally {
+      setDeletingId(null)
     }
   }
 
-  // Update Seller Order Item Status
+  // Update Seller Order Status
   const handleUpdateOrderStatus = async (orderItemId, newStatus) => {
     try {
       setUpdatingOrderItemId(orderItemId)
       setOrderMessage('')
 
-      // Update order status in backend
       await updateSellerOrderStatus(orderItemId, newStatus)
 
-      // Refresh Seller Orders
       const updatedOrders = await getSellerOrders()
       setSellerOrders(updatedOrders)
 
-      // Refresh Dashboard Statistics
-      const updatedStats = await getSellerDashboardStats()
-      setStats(updatedStats)
+      await refreshStats()
 
       setOrderMessage('Order status updated successfully!')
     } catch (error) {
@@ -338,12 +353,15 @@ function SellerDashboard() {
   return (
     <div className="seller-dashboard">
 
+      {/* Navigation Bar */}
+
       <nav className="seller-navbar">
         <a href="/products">Shop</a>
         <a href="#my-products">My Products</a>
         <a href="#my-orders">My Orders</a>
         <a href="#add-products">Add Products</a>
         <a href="/cart">Cart</a>
+
         <button type="button" onClick={handleLogout}>
           Seller Logout
         </button>
@@ -353,7 +371,7 @@ function SellerDashboard() {
 
       <p>Welcome, {seller.username}!</p>
 
-      {/* Seller Dashboard Statistics */}
+      {/* Dashboard Statistics */}
 
       <div
         className="seller-section"
@@ -364,7 +382,6 @@ function SellerDashboard() {
           marginBottom: '25px',
         }}
       >
-
         <div className="product-card">
           <h3>Total Products</h3>
           <h2>{statsLoading ? '...' : stats.total_products}</h2>
@@ -384,69 +401,74 @@ function SellerDashboard() {
           <h3>Shipped Orders</h3>
           <h2>{statsLoading ? '...' : stats.shipped_orders}</h2>
         </div>
-
       </div>
 
       {/* Seller Profile */}
 
-      {message && <p>{message}</p>}
+      <div className="seller-section">
 
-      <form onSubmit={handleSubmit}>
+        {message && <p>{message}</p>}
 
-        <h2>Shop Details</h2>
+        <form onSubmit={handleSubmit}>
+          <h2>Shop Details</h2>
 
-        <label>Email</label>
-        <input
-          value={seller.email}
-          readOnly
-          style={inputStyle}
-        />
+          <label>Email</label>
+          <input
+            value={seller.email}
+            readOnly
+            style={inputStyle}
+          />
 
-        <label>Shop Name</label>
-        <input
-          name="shop_name"
-          value={seller.shop_name}
-          onChange={handleChange}
-          required
-          style={inputStyle}
-        />
+          <label>Shop Name</label>
+          <input
+            name="shop_name"
+            value={seller.shop_name}
+            onChange={handleChange}
+            required
+            style={inputStyle}
+          />
 
-        <label>Phone</label>
-        <input
-          name="phone"
-          value={seller.phone}
-          onChange={handleChange}
-          required
-          style={inputStyle}
-        />
+          <label>Phone</label>
+          <input
+            name="phone"
+            value={seller.phone}
+            onChange={handleChange}
+            required
+            style={inputStyle}
+          />
 
-        <label>Address</label>
-        <textarea
-          name="address"
-          value={seller.address}
-          onChange={handleChange}
-          required
-          style={inputStyle}
-        />
+          <label>Address</label>
+          <textarea
+            name="address"
+            value={seller.address}
+            onChange={handleChange}
+            required
+            style={inputStyle}
+          />
 
-        <button type="submit" disabled={saving}>
-          {saving ? 'Saving...' : 'Save Changes'}
-        </button>
+          <button type="submit" disabled={saving}>
+            {saving ? 'Saving...' : 'Save Changes'}
+          </button>
+        </form>
 
-      </form>
+      </div>
 
-      {/* Add / Edit Product Section */}
+      {/* Add / Edit Product */}
 
       <div id="add-products" className="seller-section">
 
         <h2>
-          {editingId ? '✏️ Edit Product' : '➕ Add New Product'}
+          {editingId !== null ? '✏️ Edit Product' : '➕ Add New Product'}
         </h2>
 
         {productMessage && <p>{productMessage}</p>}
 
         <form
-          onSubmit={editingId ? handleUpdateProduct : handleAddProduct}
+          onSubmit={
+            editingId !== null
+              ? handleUpdateProduct
+              : handleAddProduct
+          }
         >
 
           <label>Product Name</label>
@@ -520,8 +542,6 @@ function SellerDashboard() {
             style={inputStyle}
           />
 
-          {/* Stock Quantity */}
-
           <label>Stock Quantity</label>
           <input
             type="number"
@@ -564,6 +584,7 @@ function SellerDashboard() {
             value={product.total_reviews}
             onChange={handleProductChange}
             min="0"
+            step="1"
             style={inputStyle}
           />
 
@@ -574,10 +595,8 @@ function SellerDashboard() {
               checked={product.availability}
               onChange={handleProductChange}
             />
-            {' '}Product Available
+            Product Available
           </label>
-
-          <br /><br />
 
           <label className="checkbox-label">
             <input
@@ -586,10 +605,8 @@ function SellerDashboard() {
               checked={product.is_prescription}
               onChange={handleProductChange}
             />
-            {' '}Prescription Required
+            Prescription Required
           </label>
-
-          <br /><br />
 
           <label>Prescription Note</label>
           <textarea
@@ -604,12 +621,12 @@ function SellerDashboard() {
             type="submit"
             disabled={adding || updating}
           >
-            {editingId
+            {editingId !== null
               ? updating ? 'Updating Product...' : 'Update Product'
               : adding ? 'Adding Product...' : 'Add Product'}
           </button>
 
-          {editingId && (
+          {editingId !== null && (
             <button
               type="button"
               onClick={handleCancelEdit}
@@ -620,10 +637,9 @@ function SellerDashboard() {
           )}
 
         </form>
-
       </div>
 
-      {/* My Products Section */}
+      {/* My Products */}
 
       <div id="my-products" className="seller-section">
 
@@ -633,10 +649,7 @@ function SellerDashboard() {
           <p>No products added yet.</p>
         ) : (
           products.map((item) => (
-            <div
-              key={item.id}
-              className="product-card"
-            >
+            <div key={item.id} className="product-card">
 
               {item.imageUrl && (
                 <img
@@ -653,7 +666,6 @@ function SellerDashboard() {
               <p>Category: {item.category}</p>
               <p>Unit: {item.unit}</p>
               <p>Price: ₹{item.price}</p>
-
               <p>Stock Quantity: {item.stock_quantity ?? 0}</p>
 
               <p>
@@ -664,6 +676,7 @@ function SellerDashboard() {
                 type="button"
                 onClick={() => handleEditProduct(item)}
                 className="edit-button"
+                disabled={deletingId === item.id}
               >
                 Edit Product
               </button>
@@ -672,8 +685,9 @@ function SellerDashboard() {
                 type="button"
                 onClick={() => handleDeleteProduct(item.id)}
                 className="delete-button"
+                disabled={deletingId === item.id}
               >
-                Delete Product
+                {deletingId === item.id ? 'Deleting...' : 'Delete Product'}
               </button>
 
             </div>
@@ -682,11 +696,11 @@ function SellerDashboard() {
 
       </div>
 
-      {/* Seller Orders Section */}
+      {/* Seller Orders */}
 
       <div id="my-orders" className="seller-section">
 
-        <h2>Seller Orders</h2>
+        <h2>📦 Seller Orders</h2>
 
         {orderMessage && <p>{orderMessage}</p>}
 
@@ -711,8 +725,16 @@ function SellerDashboard() {
               </p>
 
               <p><strong>Quantity:</strong> {item.quantity}</p>
-              <p><strong>Price:</strong> ₹{Number(item.price).toFixed(2)}</p>
-              <p><strong>Amount:</strong> ₹{Number(item.amount).toFixed(2)}</p>
+
+              <p>
+                <strong>Price:</strong> ₹
+                {Number(item.price).toFixed(2)}
+              </p>
+
+              <p>
+                <strong>Amount:</strong> ₹
+                {Number(item.amount).toFixed(2)}
+              </p>
 
               <p>
                 <strong>Status:</strong> {item.status}
@@ -747,7 +769,7 @@ function SellerDashboard() {
               )}
 
               {item.status === 'Delivered' && (
-                <p>Order delivered successfully!</p>
+                <p>✅ Order delivered successfully!</p>
               )}
 
             </div>

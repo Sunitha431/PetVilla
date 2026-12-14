@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { sellerLogin } from './api'
 import './Login.css'
 
-function Login() {
+function Login({ onLoginSuccess }) {
   const navigate = useNavigate()
 
   const [username, setUsername] = useState('')
@@ -21,6 +21,8 @@ function Login() {
       // Try seller login first
       try {
         await sellerLogin(username.trim(), password)
+        onLoginSuccess?.()
+
 
         setMessage('Seller login successful! Redirecting...')
         navigate('/seller-dashboard', { replace: true })
@@ -67,6 +69,9 @@ function Login() {
       // Save customer session
       localStorage.setItem('accessToken', data.access)
       localStorage.setItem('refreshToken', data.refresh)
+
+      // Update App.jsx login state
+      onLoginSuccess?.()
 
       setMessage('Customer login successful! Redirecting...')
       navigate('/', { replace: true })

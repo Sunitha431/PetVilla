@@ -781,9 +781,15 @@ function App() {
   }
 
   // Login and Register
+  // Login and Register
   if (currentPath === '/login') {
-    return <Login />
-  }
+    return (
+    <Login
+    onLoginSuccess={() => {
+      setIsLoggedIn(true)
+    }}
+    />
+  )}
 
   if (currentPath === '/register') {
     return <Register />
@@ -969,14 +975,27 @@ function App() {
 
             {/* About */}
             <section className="about-section" id="about">
-              <span>ABOUT US</span>
-              <h2>About PetVilla</h2>
-
-              <p>
-                PetVilla provides quality products for your
-                lovely pets. We care about your pets!
-              </p>
+              <div className="about-container">
+                <div className="about-content">
+                  <span className="about-tag">ABOUT US</span>
+                  <h2>Life Is Better With Pets! 🐾</h2>
+                  <p>Pets are wonderful companions who fill our lives
+                    with happiness, love and unforgettable memories.
+                    They are not just animals; they are an important
+                    part of our families.</p>
+                  <p>Dogs bring loyalty and friendship, cats bring
+                    comfort and affection, birds fill our homes with
+                    beautiful sounds, and every little pet has its
+                    own special way of making us happy.</p>
+                  <p>Every pet deserves love, healthy food, proper
+                    care, fun toys and a comfortable life. Understanding
+                    their needs and giving them attention helps them
+                    stay happy and active.</p>
+                  <h3>Every Paw Has a Story, Every Pet Deserves Love! ❤️</h3>
+                </div>
+              </div>
             </section>
+
           </>
         )}
 
