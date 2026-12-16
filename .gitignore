@@ -23,3 +23,5 @@ dist/
 *_backup.*
 *-backup.*
 *.bak
+.vercel
+.env*

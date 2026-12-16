@@ -88,7 +88,7 @@ function Login({ onLoginSuccess }) {
     <div className="login-page">
       <div className="login-left">
         <div className="login-card">
-          <h2 className="login-logo">ðŸ¾ PetVilla</h2>
+          <h2 className="login-logo">🐾 PetVilla</h2>
           <h2 className="login-title">Welcome Back!</h2>
 
           <p className="login-subtitle">

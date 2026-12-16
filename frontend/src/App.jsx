@@ -30,8 +30,17 @@ import SellerDashboard from './SellerDashboard'
 import './App.css'
 
 // Product Image URL
-function getProductImageUrl(imageUrl) {
+function getProductImageUrl(imageUrl, productId) {
   if (!imageUrl) return '/pet-placeholder.svg'
+
+  if (
+    /^https?:\/\/loremflickr\.com\//i.test(imageUrl) &&
+    Number.isInteger(productId) &&
+    productId >= 1 &&
+    productId <= 50
+  ) {
+    return `/product-images/product_${productId + 12}.jpg`
+  }
 
   if (
     imageUrl.startsWith('http://') ||
@@ -807,7 +816,7 @@ function App() {
   const renderProductCard = (product) => (
     <div className="product-card" key={product.id}>
       <img
-        src={getProductImageUrl(product.imageUrl)}
+        src={getProductImageUrl(product.imageUrl, product.id)}
         alt={product.title || 'Pet product'}
         onError={(e) => {
           e.currentTarget.onerror = null
@@ -1167,7 +1176,10 @@ function App() {
           <div className="product-details-card">
             <div className="product-details-image">
               <img
-                src={getProductImageUrl(selectedProduct.imageUrl)}
+                src={getProductImageUrl(
+                  selectedProduct.imageUrl,
+                  selectedProduct.id
+                )}
                 alt={selectedProduct.title || 'Pet product'}
                 onError={(e) => {
                   e.currentTarget.onerror = null
@@ -1904,7 +1916,10 @@ function App() {
                           >
                             <div className="order-product-icon">
                               <img
-                                src={getProductImageUrl(item.product_image)}
+                                src={getProductImageUrl(
+                                  item.product_image,
+                                  item.product
+                                )}
                                 alt={item.product_title || 'Pet product'}
                                 onError={(e) => {
                                   e.currentTarget.onerror = null
