@@ -12,6 +12,13 @@ class SellerRegistrationSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(write_only=True)
     password = serializers.CharField(write_only=True)
 
+    def validate_username(self, value):
+        if User.objects.filter(username=value).exists():
+            raise serializers.ValidationError(
+                'A user with this username already exists.'
+            )
+        return value
+
     class Meta:
         model = Seller
         fields = [

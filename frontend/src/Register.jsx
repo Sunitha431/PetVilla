@@ -43,13 +43,29 @@ function Register() {
         }
 
     try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
+      let response
+      try {
+        response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        })
+      } catch (error) {
+        console.error('Register request failed:', error)
+        throw new Error(
+          'Cannot connect to backend. Please check Django server.'
+        )
+      }
 
-      const data = await response.json()
+      const responseText = await response.text()
+      let data
+      try {
+        data = JSON.parse(responseText)
+      } catch {
+        throw new Error(
+          `Registration failed (HTTP ${response.status}). The server returned an invalid response.`
+        )
+      }
 
       if (response.ok) {
         setMessage('Registration successful! Redirecting to login...')
@@ -82,7 +98,7 @@ function Register() {
       }
     } catch (error) {
       console.error('Register Error:', error)
-      setMessage('Cannot connect to backend. Please check Django server.')
+      setMessage(error.message || 'Registration failed. Please try again.')
     } finally {
       setLoading(false)
     }
