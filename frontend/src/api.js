@@ -1,5 +1,5 @@
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+﻿
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
 // ==========================================
 // Automatic JWT Token Refresh - Customer
 // ==========================================
@@ -845,4 +845,5 @@ export async function addProductReview(productId, rating, comment) {
     throw error
   }
 }
+
 

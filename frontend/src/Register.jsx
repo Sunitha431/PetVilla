@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import './Register.css'
+import { API_BASE_URL } from './api'
 
 function Register() {
   const navigate = useNavigate()
@@ -23,8 +24,8 @@ function Register() {
     const isSeller = role === 'seller'
 
     const url = isSeller
-      ? 'http://127.0.0.1:8000/api/seller/register/'
-      : 'http://127.0.0.1:8000/api/users/register/'
+      ? `${API_BASE_URL}/api/seller/register/`
+      : `${API_BASE_URL}/api/users/register/`
 
     const body = isSeller
       ? {
@@ -208,3 +209,4 @@ function Register() {
 }
 
 export default Register
+
